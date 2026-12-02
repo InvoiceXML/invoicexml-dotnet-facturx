@@ -301,6 +301,19 @@ public sealed class FacturXClient : IFacturXClient, IDisposable
     public async Task<InvoiceFile> ExtractAttachmentsAsync(Stream file, string? fileName = null, CancellationToken cancellationToken = default) =>
         await ExtractAttachmentsAsync(await RequestContent.BufferAsync(file, cancellationToken).ConfigureAwait(false), fileName, cancellationToken).ConfigureAwait(false);
 
+    /// <inheritdoc />
+    public async Task<ExtractMetaResponse> ExtractMetaAsync(byte[] file, string? fileName = null, CancellationToken cancellationToken = default)
+    {
+        if (file is null) throw new ArgumentNullException(nameof(file));
+        var form = RequestContent.Form(FormPart.FromFile("file", file, fileName));
+        var response = await Transport.PostAsync("v1/extract/meta", form, cancellationToken).ConfigureAwait(false);
+        return await ApiTransport.ReadJsonAsync<ExtractMetaResponse>(response, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async Task<ExtractMetaResponse> ExtractMetaAsync(Stream file, string? fileName = null, CancellationToken cancellationToken = default) =>
+        await ExtractMetaAsync(await RequestContent.BufferAsync(file, cancellationToken).ConfigureAwait(false), fileName, cancellationToken).ConfigureAwait(false);
+
     /// <summary>Disposes the <see cref="HttpClient"/> if the client created it.</summary>
     public void Dispose()
     {
