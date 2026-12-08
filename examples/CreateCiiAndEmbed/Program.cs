@@ -44,9 +44,11 @@ try
     // Read the PDF first, so a wrong path stops the example before any API call.
     var pdf = await File.ReadAllBytesAsync(PdfPath);
 
-    // 1. Build the CII XML from the invoice data. Language words the default texts, such as the payment terms.
+    // 1. Build the CII XML from the invoice data. Schema validates it against the Factur-X profile
+    //    schema, and Language words the default texts, such as the payment terms.
     var cii = await client.CreateCiiAsync(invoice, new CiiOptions
     {
+        Schema = CiiSchemas.FacturX,
         Language = PdfLanguage.Fr,
         // Rules = { FacturXRuleSets.BrFr }, // optional: also check the French BR-FR rules (they need more data, see the README)
     });

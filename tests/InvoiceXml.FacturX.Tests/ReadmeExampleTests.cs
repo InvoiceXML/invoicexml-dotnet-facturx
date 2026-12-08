@@ -100,10 +100,12 @@ public class ReadmeExampleTests
         var invoice = TestData.Invoice();
 
         // Same statements as the README "your own layout" section, on a mocked transport.
-        var cii = await client.CreateCiiAsync(invoice);
+        var cii = await client.CreateCiiAsync(invoice, new CiiOptions { Schema = CiiSchemas.FacturX });
         var ownLayout = await client.EmbedFacturXAsync(TestData.Pdf, cii.ToArray(), fileName: "facture.pdf");
 
         Assert.Equal("/v1/create/cii", handler.Requests[0].Uri.AbsolutePath);
+        using var json = JsonDocument.Parse(handler.Requests[0].Body);
+        Assert.Equal("facturx", json.RootElement.GetProperty("options").GetProperty("schema").GetString());
         Assert.Equal("/v1/embed/facturx", handler.Requests[1].Uri.AbsolutePath);
         Assert.Equal(TestData.Xml, handler.Requests[1].Part("xml").Body);
         Assert.Equal("application/pdf", ownLayout.ContentType);

@@ -148,9 +148,11 @@ var hybrid = await client.CreateFacturXAsync(invoice, new FacturXOptions { PdfUr
 var embedded = await client.EmbedFacturXAsync(File.ReadAllBytes("facture.pdf"), File.ReadAllBytes("factur-x.xml"));
 
 // Or build the CII XML from your invoice object, then embed it into your own PDF.
-var cii = await client.CreateCiiAsync(invoice);
+var cii = await client.CreateCiiAsync(invoice, new CiiOptions { Schema = CiiSchemas.FacturX });
 var ownLayout = await client.EmbedFacturXAsync(File.ReadAllBytes("facture.pdf"), cii.ToArray());
 ```
+
+`Schema` is the schema the produced CII is validated against. `CiiSchemas.D16b` (the default) uses the generic UN/CEFACT CII D16B schema. `CiiSchemas.Zugferd` or `CiiSchemas.FacturX` uses the ZUGFeRD / Factur-X schema of the profile declared in `SpecificationId`, as the ZUGFeRD and Factur-X create endpoints do.
 
 ### Send an invoice by email
 

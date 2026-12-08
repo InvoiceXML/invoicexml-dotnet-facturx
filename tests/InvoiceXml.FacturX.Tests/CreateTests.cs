@@ -99,6 +99,22 @@ public class CreateTests
     }
 
     [Fact]
+    public async Task CreateCii_posts_the_schema()
+    {
+        var (client, handler) = TestData.CreateClient();
+        handler.ReplyFile(TestData.Xml, "application/xml", "invoice-cii.xml");
+
+        await client.CreateCiiAsync(TestData.Invoice(), new CiiOptions { Schema = CiiSchemas.FacturX });
+
+        var request = Assert.Single(handler.Requests);
+        Assert.Equal("/v1/create/cii", request.Uri.AbsolutePath);
+        using var json = JsonDocument.Parse(request.Body);
+        var options = json.RootElement.GetProperty("options");
+        Assert.Equal("facturx", options.GetProperty("schema").GetString());
+        Assert.False(options.TryGetProperty("rules", out _));
+    }
+
+    [Fact]
     public async Task CreateCii_without_options_sends_no_options_and_requires_an_invoice()
     {
         var (client, handler) = TestData.CreateClient();
