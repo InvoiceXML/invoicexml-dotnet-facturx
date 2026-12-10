@@ -82,7 +82,7 @@ var invoice = new InvoiceDocument
     PaymentDetails = new PaymentDetails
     {
         PaymentMeansCode = PaymentMeansCodes.SepaCreditTransfer,
-        PaymentAccountIdentifier = "FR7630006000011234567890189",
+        PaymentAccounts = { new PaymentAccount { PaymentAccountIdentifier = "FR7630006000011234567890189" } },
     },
     Lines =
     {
@@ -104,6 +104,8 @@ var pdf = await client.CreateFacturXAsync(invoice, new FacturXOptions
 });
 await pdf.SaveAsync(pdf.FileName ?? "facture.pdf");
 ```
+
+`PaymentDetails.PaymentAccounts` takes as many bank accounts as you want to offer the buyer, each with its IBAN, account holder and BIC. The first one is the main account, used for the payment QR code.
 
 Set `InvoiceDocument.SpecificationId` to a value from `FacturXProfiles` to create a profile other than EN 16931, for example `FacturXProfiles.ExtendedCtcFr` or `FacturXProfiles.Basic`.
 
