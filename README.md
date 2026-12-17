@@ -199,6 +199,8 @@ else
 }
 ```
 
+The PDF file itself is checked against PDF/A-3 as well: `result.Data?.PdfaValid` is true or false, and null when the file was not checked. A finding with layer `pdfa` names the PDF/A-3 rule the file breaks.
+
 Leave out `rules` to check against the declared profile only. `result.Report` lists every invoice field with its value and the findings that concern it, ready for a review screen.
 
 ### Get a printable validation report
